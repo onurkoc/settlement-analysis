@@ -105,6 +105,44 @@
       </tbody>
     </table>
     <p class="small">Typical values, as listed in the GEO5 online help (Fine Ltd., «Shape of subsidence trough»).</p>
+    <div class="table-wrap">
+      <table class="data" id="k-fillibeck">
+        <thead><tr><th scope="col">Soft ground</th><th scope="col">Condition</th><th scope="col">K = i/H [-]</th></tr></thead>
+        <tbody>
+          <tr><td>Non-cohesive</td><td>loose to medium dense</td><td>0.25–0.5</td></tr>
+          <tr><td>Non-cohesive</td><td>medium dense to dense</td><td>0.4–0.6</td></tr>
+          <tr><td>Cohesive</td><td>soft to stiff</td><td>0.3–0.6</td></tr>
+          <tr><td>Cohesive</td><td>stiff to very stiff / hard</td><td>0.5–0.9</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Ranges after Fillibeck (2012), Tab. 2, from measurements and literature. Low values for the looser or softer end of a range, high values for the denser or stiffer end.</p>
+
+    <h3>Volume loss V<sub>L</sub></h3>
+    <p>Guide values for soft ground after Fillibeck (2012), in %: mean value <span class="tex-inline" data-tex="V_{L,50}"></span> and value <span class="tex-inline" data-tex="V_{L,99}"></span> at a confidence level of 99 %. <span class="tex-inline" data-tex="H"></span> in m, tunnel cross-section <span class="tex-inline" data-tex="A = \pi D^2/4"></span> in m².</p>
+    <div class="table-wrap">
+      <table class="data" id="vl-fillibeck">
+        <thead><tr><th scope="col">Excavation</th><th scope="col"><span class="tex-inline" data-tex="V_{L,50}"></span> [%]</th><th scope="col"><span class="tex-inline" data-tex="V_{L,99}"></span> [%]</th></tr></thead>
+        <tbody>
+          <tr><td>Shield with pressurised face support (slurry, EPB, compressed air)</td><td><span class="tex-inline" data-tex="0.30\,(A/H)^{-0.82}"></span></td><td><span class="tex-inline" data-tex="0.90\,(A/H)^{-0.7}"></span></td></tr>
+          <tr><td>Shotcrete, atmospheric, coarse-grained soil</td><td><span class="tex-inline" data-tex="(0.037\,H - 0.10)\,\dfrac{120}{E}"></span></td><td><span class="tex-inline" data-tex="(0.037\,H + 0.09)\,\dfrac{120}{E}"></span></td></tr>
+          <tr><td>Shotcrete, atmospheric, fine-grained soil</td><td><span class="tex-inline" data-tex="(0.016\,H + 0.31)\,\dfrac{100}{E}"></span></td><td><span class="tex-inline" data-tex="(0.016\,H + 0.61)\,\dfrac{100}{E}"></span></td></tr>
+          <tr><td>Shotcrete with compressed air</td><td><span class="tex-inline" data-tex="(0.005\,H + 0.26)\,\dfrac{100}{E}"></span></td><td><span class="tex-inline" data-tex="(0.005\,H + 0.57)\,\dfrac{100}{E}"></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="symbols"><span class="tex-inline" data-tex="E"></span>: constrained modulus of the ground (E<sub>100,ref</sub>) in MN/m² at a reference normal stress of 100 kN/m².</p>
+    <ul>
+      <li>Shield: use at least 0.25 %. The measured sections lie at about A/H = 1 to 7 m, all with a volume loss below 0.5 %. For small tunnels at depth, such as microtunnelling, the formula is an extrapolation and gives high values.</li>
+      <li>Shotcrete: measured sections of the Munich metro at about 9 to 29 m depth, supplemented by other sites.</li>
+      <li>Not valid for shield drives in very soft, very loose or structurally sensitive soils.</li>
+    </ul>
+    <p>A small K and a high volume loss both increase slopes and strains. Fillibeck proposes two limiting cases instead of combining the two extremes:</p>
+    <ul>
+      <li>Case 1: <span class="tex-inline" data-tex="V_{L,99}"></span> with a mean K.</li>
+      <li>Case 2: <span class="tex-inline" data-tex="V_{L,50}"></span> with a small K.</li>
+    </ul>
+    <p class="small">The app does not choose these values: V<sub>L</sub> and K are inputs, to be set for the project.</p>
 
     <h3>Building and damage</h3>
     <p>Building from <span class="tex-inline" data-tex="x_L"></span> to <span class="tex-inline" data-tex="x_R"></span>, width <span class="tex-inline" data-tex="L"></span>, divided into <span class="tex-inline" data-tex="n"></span> fields of equal width (structural bays). «Pointwise» means <span class="tex-inline" data-tex="b = \Delta x"></span>, the grid step (limit <span class="tex-inline" data-tex="b \to 0"></span>).</p>
@@ -146,6 +184,7 @@
       <li>Boscardin, M.D., Cording, E.J. (1989): Building response to excavation-induced settlement. Journal of Geotechnical Engineering, ASCE, 115(1), 1–21.</li>
       <li>Burland, J.B. (1995): Assessment of risk of damage to buildings due to tunnelling and excavation. Invited special lecture. 1st Int. Conf. on Earthquake Geotechnical Engineering, IS-Tokyo '95.</li>
       <li>Cording, E.J., Long, J.L., Son, M., Laefer, D., Ghahreman, B. (2010): Assessment of excavation-induced building damage. In: Arduino, P., Hashash, Y., Finno, R. (eds.), Earth Retention Conference 3, Proceedings of the 2010 Earth Retention Conference, Bellevue, Washington. ASCE. doi:10.1061/41128(384)7.</li>
+      <li>Fillibeck, J. (2012): Oberflächensetzungen beim Tunnelvortrieb im Lockergestein – Prognose, Messung und Beeinflussung. In: Vogt, N. (ed.), Beiträge zum 11. Geotechnik-Tag in München, Schriftenreihe Heft 52, 51–64. Zentrum Geotechnik, Technische Universität München.</li>
       <li>Franzius, J.N. (2003): Behaviour of buildings due to tunnel induced subsidence. PhD thesis, University of London (Imperial College of Science, Technology and Medicine).</li>
       <li>Mair, R.J., Taylor, R.N., Burland, J.B. (1996): Prediction of ground movements and assessment of risk of building damage due to bored tunnelling. Proc. of the International Symposium on Geotechnical Aspects of Underground Construction in Soft Ground, 713–718. Balkema, Rotterdam.</li>
       <li>O'Reilly, M.P., New, B.M. (1982): Settlements above tunnels in the United Kingdom – their magnitude and prediction. Tunnelling '82, The Institution of Mining and Metallurgy, London.</li>

@@ -36,7 +36,7 @@ no data is uploaded.
 2. Choose one or two tunnels. For two tunnels enter the spacing c.
 3. Enter for each tunnel the axis depth H, the equivalent diameter D,
    the volume loss VL and the trough width factor K. The tab
-   «Information» lists typical values of K.
+   «Information» lists guide values of VL and K.
 4. Choose how the building is divided: pointwise, or in fields
    (structural bays) of width b. If the floors are tied to the walls or
    there is a grade beam, tick the option; the lateral strain is then
@@ -194,6 +194,10 @@ again (needs numpy). Hosting on Cloudflare Pages:
   Hashash, Y., Finno, R. (eds.), Earth Retention Conference 3,
   Proceedings of the 2010 Earth Retention Conference, Bellevue,
   Washington. ASCE. doi:10.1061/41128(384)7.
+- Fillibeck, J. (2012): Oberflächensetzungen beim Tunnelvortrieb im
+  Lockergestein – Prognose, Messung und Beeinflussung. In: Vogt, N.
+  (ed.), Beiträge zum 11. Geotechnik-Tag in München, Schriftenreihe
+  Heft 52, 51–64. Zentrum Geotechnik, Technische Universität München.
 - Franzius, J.N. (2003): Behaviour of buildings due to tunnel induced
   subsidence. PhD thesis, University of London (Imperial College of
   Science, Technology and Medicine).
@@ -214,7 +218,9 @@ again (needs numpy). Hosting on Cloudflare Pages:
   79–92. The Geological Society, London.
 
 Typical values of K in the tab «Information» as listed in the GEO5
-online help (Fine Ltd., «Shape of subsidence trough»).
+online help (Fine Ltd., «Shape of subsidence trough») and after
+Fillibeck (2012), Tab. 2; guide values of VL after Fillibeck (2012),
+Tab. 1 and Fig. 9.
 
 ## Feedback
 
