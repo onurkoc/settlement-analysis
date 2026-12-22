@@ -1,47 +1,73 @@
 # Settlement Analysis
 
-Browser app for the greenfield settlement trough above one or two
-tunnels and the damage assessment of a building with the principal
-extension strain criterion of Cording et al. (2010). Everything is
-calculated in the browser; there is no server and no data upload.
+Browser app for the settlement trough above one or two tunnels and the
+damage category of a building next to or above them.
 
-**Open the app: <https://settlement.onurkoc.net/>** (not yet deployed)
+**Open the app: <https://settlement.onurkoc.net/>**
 
-Author: Onur Koc – more apps: <https://apps.onurkoc.net/>
-
-> Estimate for preliminary studies; it does not replace a
-> project-specific assessment. Validation status: automated tests and
-> an independent numpy reference (below); an independent check by the
-> author is pending.
+No installation, no account. Everything is calculated in the browser;
+no data is uploaded.
 
 ![Settlement Analysis, one tunnel, building over the axis](docs/screenshots/web/desktop_1tunnel.png)
 
-## Scope
+> For preliminary studies. The app does not replace a project-specific
+> assessment. An independent check by the author with other programs is
+> still pending, see [Validation](#validation).
 
-- One tunnel at x = 0 or two tunnels at x = −c/2 and +c/2 (spacing
-  c), each with its own axis depth H, equivalent diameter D, volume
-  loss VL and trough width factor K. The tunnels are fixed, only the
-  building moves (as in the earlier apps).
-- Building of width L, given by its centre or by its left/right edge.
-- Settlement trough, horizontal displacement, slope 1/n, horizontal
-  strain; inflection points.
-- Damage assessment of the building: tilt Ω, angular distortion β,
-  lateral strain ε_L, principal extension strain ε_p, damage category
-  with typical crack width; pointwise or with fields (structural bays)
-  of width b; floors tied / grade beam.
-- First-stage screening (Mair et al. 1996; limits after Rankin 1988).
-- CSV export (inputs, results, trough, fields), PNG export of the
-  plots, the case in the URL (link to share), colour scheme System /
-  Light / Dark (kept in the browser).
+## What it does
+
+- **Settlement trough** for one or two tunnels, each with its own axis
+  depth, diameter, volume loss and trough width factor: settlement,
+  horizontal displacement, slope, horizontal strain, inflection points.
+- **Building damage** after Boscardin & Cording (1989) and Cording et
+  al. (2010): tilt, angular distortion, lateral strain, principal
+  extension strain, damage category 0 to 5 with typical crack width.
+- **First-stage screening** with the limits of Rankin (1988).
+- **Export**: CSV (inputs, results, curves), plots as PNG, and a link
+  that contains all inputs.
 
 | Two tunnels | Fields b = 5 m | Phone | Dark mode |
 | --- | --- | --- | --- |
 | ![Two tunnels 13.5 m apart](docs/screenshots/web/desktop_2tunnels.png) | ![Fields of 5 m width](docs/screenshots/web/desktop_fields_b5.png) | ![Phone layout](docs/screenshots/web/phone_1tunnel.png) | ![Dark mode](docs/screenshots/web/desktop_dark.png) |
 
+## How to use it
+
+1. Choose one or two tunnels. For two tunnels enter the spacing c.
+2. Enter for each tunnel the axis depth H, the equivalent diameter D,
+   the volume loss VL and the trough width factor K. The tab
+   «Information» lists typical values of K.
+3. Enter the building: width and position, by its centre or its edges.
+4. Choose how the building is divided: pointwise, or in fields
+   (structural bays) of width b. If the floors are tied to the walls or
+   there is a grade beam, tick the option; the lateral strain is then
+   set to zero.
+5. Read the damage category and the governing field. Export the CSV file
+   to check the calculation or to use it in a report.
+
+## Limits
+
+- Greenfield movements: the building follows the trough, its stiffness
+  is not considered.
+- Two tunnels: the troughs are added; the interaction of closely spaced
+  tunnels is not considered.
+- Settlement at the ground surface only, not at foundation level; no
+  longitudinal trough; no deflection ratio method.
+- Crown cover H − D/2 at least 1.0 m, tunnel spacing at least
+  (D1 + D2)/2.
+- Only extension counts; compressive lateral strain is set to zero.
+- The tilt is the slope of the chord over the whole building (Cording et
+  al. 2010, Fig. 5b). If the distortion concentrates in one bay and the
+  rest of the building only tilts (Fig. 5a), β is underestimated;
+  Cording et al. report β between 2Δ/L (Fig. 5b) and 4Δ/L (Fig. 5a).
+- One field over the whole building (b = L) gives β = 0; a smaller field
+  width is needed.
+- The axis ranges of the plots are fixed (x −50 … 50 m, settlement
+  −149 … 30 mm, depth −40 … 8 m). Large settlements or deep tunnels can
+  leave the frame; pan and zoom move the view.
+
 ## Method
 
-The same formulas are shown in the tab «Information» of the app; the
-code is in `app/core/`.
+The same formulas are shown in the tab «Information» of the app.
 
 ### Settlement trough (`app/core/trough.js`)
 
@@ -115,99 +141,44 @@ The limit parabolas of the earlier apps (Boscardin & Cording 1989) can
 be shown for comparison («Show legacy curves»); they are not used for
 the category.
 
-## Assumptions
-
-- Greenfield movements, no interaction between ground and building; the
-  building follows the trough.
-- Two tunnels: the troughs are superposed independently; interaction
-  between closely spaced tunnels (narrow pillar) is not considered. The
-  spacing must be at least (D1 + D2)/2.
-- Crown cover H − D/2 of each tunnel at least 1.0 m (input check).
-- The tunnel is drawn as in the original app: a circle with radius D/2
-  in x units; crown and invert are approximate on the depth axis.
-- Plot ranges fixed as in the original app: x −50 … 50 m, settlement
-  −149 … 30 mm, depth −40 … 8 m; y = 0 lies at the same height on both
-  axes of the trough plot. No input changes the ranges; pan and zoom
-  move the view, Reset goes back to these ranges. A large settlement or
-  a deep tunnel can leave the frame, a shallow tunnel can reach into the
-  curves.
-- Plots at most 950 px wide (as in the original app), narrower on a
-  small screen; trough plot 600 px, building plot 100 px high.
-- Tilt = slope of the chord over the whole building (beam assumption,
-  Cording et al. 2010, Fig. 5b). If the distortion concentrates in one
-  bay and the rest of the building only tilts (Fig. 5a), the real tilt
-  is smaller and β is underestimated; Cording et al. report β between
-  2Δ/L (Fig. 5b) and 4Δ/L (Fig. 5a).
-- A field width is needed: with one field over the whole building
-  (b = L) the field slope equals the tilt and β = 0.
-- Only extension counts; compressive lateral strain is set to zero.
-- f_L reduces the lateral strain; f_L = 0 for floors tied to the walls
-  or a grade beam (Cording et al. 2010, Fig. 2), then εp = β/2.
-- Not included: subsurface trough at foundation level, longitudinal
-  trough, deflection ratio method.
-
 ## Validation
 
-- `tests/reference/make_reference.py`: independent numpy
-  implementation of the formulas above → `reference.json` (8 cases: one
-  tunnel with the building over the axis, outside the trough, over the
-  inflection point and on the flank; two symmetric tunnels; two tunnels
-  with different H, D, VL, K; each pointwise, with b = 5 m and with
-  f_L = 0). The JavaScript core matches with a relative tolerance of
-  1e-9.
-- Invariants: trough volume = VL·πD²/4, S' and εh against finite
-  differences, symmetry, εh = 0 at x_j ± i_j, εp against a numerical
-  maximum over θ, limit curves at constant εp, convergence of the
-  fields to the pointwise values, b = L ⇒ β = 0, f_L = 0 ⇒ εp = β/2.
-- `tests/reference/legacy_curves.json`: the limit curves of the earlier
-  Bokeh app; `legacyCurves()` matches them to 1e-12.
-- `tests/legacy.test.js`: records the errors of the earlier apps and the
-  difference to the corrected values (see
-  [docs/LEGACY_NOTES.md](docs/LEGACY_NOTES.md), in German).
-- `tests/browser/check.mjs`: headless check in Microsoft Edge (console,
-  requests, results against the core, fixed axis ranges after input
-  changes and Reset, round tunnel circles, alignment of the axes, crown
-  cover check, phone layout, dark mode, PNG export, tab «Information»).
+Done:
 
-Not yet done: an independent check by the author with other programs
-(the CSV export is meant for it).
+- An independent numpy implementation of the formulas
+  (`tests/reference/make_reference.py`) gives the reference values for
+  8 cases with one and two tunnels. The app matches them with a relative
+  tolerance of 1e-9.
+- Automated tests of the theory: trough volume equals the volume loss,
+  derivatives against finite differences, symmetry, principal strain
+  against a numerical maximum, convergence of the fields to the
+  pointwise values.
+- Browser check in Microsoft Edge: results on the page against the
+  calculation core, phone layout, dark mode, export.
+
+Open:
+
+- Independent check by the author with other programs.
+
+The app replaces two earlier versions. The errors corrected since then
+are documented in [docs/LEGACY_NOTES.md](docs/LEGACY_NOTES.md) (in
+German).
 
 ## Development
 
-- Static app in `app/`, served as it is: no build step, no framework,
-  no server. Vanilla JavaScript (ES modules), JSDoc types,
-  `// @ts-check` in every file (`jsconfig.json`).
-- Structure:
-  - `app/core/` calculation core without DOM: `trough.js`,
-    `building.js`, `damage.js`, `units.js`
-  - `app/state.js` defaults, validation, URL hash; `app/model.js`
-    results; `app/csv.js` export; `app/info.js` tab «Information»
-  - `app/ui/` input form and result panel; `app/plots/` one module per
-    plot (BokehJS 3.10.1)
-  - `app/vendor/` BokehJS and KaTeX, see
-    [app/vendor/README.md](app/vendor/README.md)
-- Tests (Node 20 or newer):
+Static app in `app/`: vanilla JavaScript (ES modules), no build step, no
+framework, no server. The calculation core is in `app/core/` and does not
+use the DOM. BokehJS and KaTeX are included in `app/vendor/`.
 
-  ```sh
-  npm test
-  ```
+```sh
+python serve.py                  # local server, http://localhost:8000/
+npm test                         # unit tests (Node 20 or newer)
+node tests/browser/check.mjs     # browser check, writes the screenshots
+```
 
-- Browser check (Microsoft Edge, headless; writes the screenshots in
-  `docs/screenshots/web/`):
-
-  ```sh
-  node tests/browser/check.mjs
-  ```
-
-- Local server: `python serve.py` (or `start.cmd` on Windows), then
-  <http://localhost:8000/>.
-- Python: Anaconda at `C:\ProgramData\anaconda3\python.exe` (needs
-  numpy; scipy is not used).
-  - `python tests/reference/make_reference.py` writes `reference.json`.
-  - `python tests/reference/extract_legacy.py` writes
-    `legacy_curves.json`; it needs the earlier apps in `legacy/`, which
-    are kept locally only.
-- Deployment on Cloudflare Pages: [DEPLOY.md](DEPLOY.md) (in German).
+`python tests/reference/make_reference.py` writes the reference values
+again (needs numpy). Hosting on Cloudflare Pages:
+[DEPLOY.md](DEPLOY.md) (in German).
 
 ## Sources
 
@@ -244,11 +215,15 @@ Not yet done: an independent check by the author with other programs
 Typical values of K in the tab «Information» as listed in the GEO5
 online help (Fine Ltd., «Shape of subsidence trough»).
 
-## Legacy
+## Feedback
 
-The app replaces two earlier Bokeh 2.3.1 apps. They are not part of
-this repository; their functions and the errors corrected here are
-documented in [docs/LEGACY_NOTES.md](docs/LEGACY_NOTES.md).
+Errors and suggestions: [open an issue](https://github.com/onurkoc/settlement-analysis/issues).
+
+## Author
+
+Onur Koç, tunnel engineer – [more apps](https://apps.onurkoc.net),
+[CV](https://cv.onurkoc.net),
+[LinkedIn](https://www.linkedin.com/in/onur-koc-2ba17020/)
 
 ## License
 

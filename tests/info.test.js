@@ -19,10 +19,19 @@ test('damage table from DAMAGE_LIMITS', () => {
     ]);
 });
 
+// links a visitor can follow and the canonical address, not resources
+const LINKS = [
+    'https://cv.onurkoc.net',
+    'https://apps.onurkoc.net',
+    'https://www.linkedin.com/in/onur-koc-2ba17020/',
+    'https://github.com/onurkoc/settlement-analysis/issues',
+    'https://settlement.onurkoc.net/',
+];
+
 test('index.html: scripts, styles and images only from the own site', () => {
     for (const m of HTML.matchAll(/\b(src|href)="([^"]*)"/g)) {
         const [, attr, url] = m;
-        if (attr === 'href' && url === 'https://apps.onurkoc.net') continue;   // link, not a resource
+        if (attr === 'href' && LINKS.includes(url)) continue;   // link, not a resource
         assert.ok(!/^(https?:)?\/\//.test(url), `${attr}="${url}"`);
     }
 });
