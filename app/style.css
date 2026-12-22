@@ -137,9 +137,21 @@ main { padding-top: 16px; padding-bottom: 40px; }
 .inputs > summary {
   cursor: pointer; font-weight: 700; padding: 10px 0; list-style-position: inside;
 }
-fieldset { border: 0; border-top: 1px solid var(--line); margin: 10px 0 0; padding: 10px 0 0; min-width: 0; }
-fieldset:first-of-type { border-top: 0; }
-legend { font-weight: 700; font-size: 15px; padding: 0; }
+.group { border-top: 1px solid var(--line); margin: 8px 0 0; padding: 4px 0 0; min-width: 0; }
+.group:first-of-type { border-top: 0; margin-top: 0; }
+.group > summary {
+  display: flex; align-items: center; justify-content: space-between; list-style: none;
+  cursor: pointer; font-weight: 700; font-size: 15px; padding: 7px 4px 7px 0; border-radius: 6px;
+}
+.group > summary::-webkit-details-marker { display: none; }
+.group > summary::after {
+  content: ""; width: 7px; height: 7px; margin-right: 4px; flex: none;
+  border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.group[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
+.group > summary:hover { color: var(--accent); }
+.group > summary:hover::after { border-color: var(--accent); }
+.group > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .tunnel h3 { font-size: 13px; margin: 10px 0 2px; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; }
 .field { margin: 8px 0; }
 .field label { display: block; font-size: 13px; color: var(--muted); }

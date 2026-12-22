@@ -398,6 +398,42 @@ try {
     check('default 1 tunnel: curves above the tunnel', (await evaluate(OVERLAP)).ok, await evaluate(OVERLAP));
     await shot('desktop_1tunnel', 1366, 900, false);
 
+    const facade = () => evaluate(`(() => { const b = window.app.plots.debug.building; const w = b.windows.data; return { n: w.left.length / 2, size: w.left.length ? Math.round((w.right[0] - w.left[0]) * 100) / 100 : 0, text: b.label.text }; })()`);
+    const f20 = await facade();
+    await setHash('#n=1&t1=30,10,1,0.35&bm=c&b=0,40&fw=p&fl=1&dx=0.1');
+    const f40 = await facade();
+    await shot('desktop_building_L40', 1366, 900, false);
+    await setHash('#n=1&t1=30,10,1,0.35&bm=c&b=-15,5&fw=p&fl=1&dx=0.1');
+    const f5 = await facade();
+    await setHash('#n=1&t1=30,10,1,0.35&bm=c&b=0,20&fw=p&fl=1&dx=0.1');
+    check('building symbol: windows keep their size, number and label follow the width', JSON.stringify([f5, f20, f40]) ===
+          '[{"n":2,"size":1.5,"text":"Building, L = 5 m"},{"n":7,"size":1.5,"text":"Building, L = 20 m"},{"n":13,"size":1.5,"text":"Building, L = 40 m"}]', [f5, f20, f40]);
+
+    // ---- groups of inputs: Building first, each one can be folded --------
+    const groups = () => evaluate(`[...document.querySelectorAll('#input-form > details.group')].map((g) => [g.querySelector('summary').textContent, g.open])`);
+    check('input groups: Building, Tunnels, Assessment, all open', JSON.stringify(await groups()) ===
+          '[["Building",true],["Tunnels",true],["Assessment",true]]', await groups());
+    const at = await evaluate(`(() => { const r = document.querySelector('#group-tunnels > summary').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+    const clickAt = async () => {
+        await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at, button: 'left', clickCount: 1 });
+        await send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at, button: 'left', clickCount: 1 });
+        await sleep(150);
+    };
+    const hashBefore = await evaluate('location.hash');
+    await clickAt();
+    check('click on "Tunnels" folds only this group, inputs unchanged', JSON.stringify((await groups()).map((g) => g[1])) === '[true,false,true]'
+          && !(await evaluate(`document.getElementById('in-tunnels-0-H').checkVisibility()`))
+          && (await evaluate(`document.getElementById('in-center').checkVisibility()`))
+          && (await evaluate('location.hash')) === hashBefore, await groups());
+    await shot('desktop_group_folded', 1366, 900, false);
+    await clickAt();
+    check('second click opens it again', JSON.stringify((await groups()).map((g) => g[1])) === '[true,true,true]');
+    // an error in a folded group opens it
+    await evaluate(`document.getElementById('group-tunnels').open = false`);
+    await setHash('#n=1&t1=5.5,10,1,0.35&bm=c&b=0,20&fw=p&fl=1&dx=0.1');
+    check('error in a folded group opens the group', (await groups())[1][1] === true, await groups());
+    await setHash('#n=1&t1=30,10,1,0.35&bm=c&b=0,20&fw=p&fl=1&dx=0.1');
+
     // ---- input change through the form: H of tunnel 1 = 22 -------------
     await evaluate(`(() => { const e = document.getElementById('in-tunnels-0-H'); e.focus(); e.value = '22'; e.dispatchEvent(new Event('input', { bubbles: true })); e.blur(); })()`);
     await settle();
@@ -567,6 +603,7 @@ try {
           'Fields, b_eff = 5.00 m, n = 4');
     panel = await evaluate(PANEL_CHECK);
     check('panel = assessBuilding(), fields b = 5 m', panel.diffs.length === 0 && panel.same, { cat: panel.cat });
+    check('no windows in the field mode', (await facade()).n === 0);
     check('field ticks in the building plot', (await evaluate('window.app.plots.debug.building.plot.renderers[1].data_source.data.x.length')) === 3);
     await shot('desktop_fields_b5', 1366, 900, false);
 

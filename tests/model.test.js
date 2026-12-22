@@ -11,6 +11,7 @@ import { buildCsv, cell, SEP, EOL } from '../app/csv.js';
 import { zeroFraction, damageRanges, troughRanges, X_RANGE, BUILDING_Y_RANGE, TROUGH_Y_RANGE, DEPTH_RANGE } from '../app/plots/ranges.js';
 import { troughProfile } from '../app/core/trough.js';
 import { categoryAreas, areaLabelPosition } from '../app/plots/damage.js';
+import { windowAxes, buildingLabel } from '../app/plots/building.js';
 import { limitCurves, principalStrain, DAMAGE_LIMITS } from '../app/core/damage.js';
 import { assessBuilding } from '../app/core/building.js';
 
@@ -140,6 +141,25 @@ test('trough plot: ranges of the earlier app while everything fits, extended oth
         assert.ok(s <= -r.y[0] && 0.55 * s <= r.y[1], `S ${s}`);
         assert.ok(Math.abs(zeroFraction(...r.y) - zeroFraction(...r.depth)) * 600 < 1);
     }
+});
+
+test('building symbol: windows of constant size, number follows the width', () => {
+    const count = (/** @type {number} */ L) => windowAxes(-L / 2, L / 2).x.length;
+    assert.deepEqual([1, 5, 10, 20, 50].map(count), [1, 2, 3, 7, 17]);
+    for (let L = 5; L <= 50; L += 0.5) {
+        const { x, w } = windowAxes(3, 3 + L);
+        assert.equal(w, 1.5);
+        // inside the wall, evenly spaced, not touching
+        assert.ok(x[0] - w / 2 > 3 && x[x.length - 1] + w / 2 < 3 + L);
+        for (let k = 1; k < x.length; k++) assert.ok(x[k] - x[k - 1] > 1.6 * w);
+    }
+});
+
+test('building label: on the side with more room, shorter or empty if it does not fit', () => {
+    assert.deepEqual(buildingLabel(-8, 12, 8.28), { text: 'Building, L = 20 m', side: 'left' });
+    assert.deepEqual(buildingLabel(-12, 8, 8.28), { text: 'Building, L = 20 m', side: 'right' });
+    assert.equal(buildingLabel(-10, 10, 1.8).text, 'Building');
+    assert.equal(buildingLabel(-45, 45, 1.8).text, '');
 });
 
 test('damage plot range: 0…7 × 0…4 (from a little below 0), extended for large values', () => {

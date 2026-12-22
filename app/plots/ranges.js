@@ -16,7 +16,7 @@ earlier app.
 /** x range of the building and trough plots [m]. */
 export const X_RANGE = Object.freeze(/** @type {[number, number]} */ ([-50, 50]));
 
-/** y range of the building plot (the bar from 0.15 to 0.85) [-]. */
+/** y range of the building plot (the building stands on the x axis, y = 0) [-]. */
 export const BUILDING_Y_RANGE = Object.freeze(/** @type {[number, number]} */ ([0, 1]));
 
 /** Left axis of the trough plot, settlement and Sh [mm] (−0.149 … 0.03 m in the earlier app). */

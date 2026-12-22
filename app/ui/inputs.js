@@ -38,6 +38,16 @@ function h(tag, attrs = {}, children = []) {
 }
 
 /**
+ * Group of inputs that can be folded, open at the start.
+ * @param {string} id
+ * @param {string} title
+ * @param {(Node | string)[]} children
+ */
+function group(id, title, children) {
+    return h('details', { class: 'group', id: `group-${id}`, open: '' }, [h('summary', {}, [title]), ...children]);
+}
+
+/**
  * Segmented radio buttons.
  * @param {string} name
  * @param {[string, string][]} options  value, label
@@ -117,13 +127,12 @@ export function renderInputs(container, on) {
     reset.addEventListener('click', () => on.onReset());
 
     container.append(
-        h('fieldset', {}, [h('legend', {}, ['Tunnels']), countSeg, spacingRow, ...tunnelBoxes]),
-        h('fieldset', {}, [
-            h('legend', {}, ['Building']), buildingSeg,
-            ...BUILDING_CENTRE_FIELDS.map(field), ...BUILDING_EDGE_FIELDS.map(field),
+        group('building', 'Building', [
+            buildingSeg, ...BUILDING_CENTRE_FIELDS.map(field), ...BUILDING_EDGE_FIELDS.map(field),
         ]),
-        h('fieldset', {}, [
-            h('legend', {}, ['Assessment']), fieldSeg, field(FIELD_WIDTH_FIELD),
+        group('tunnels', 'Tunnels', [countSeg, spacingRow, ...tunnelBoxes]),
+        group('assessment', 'Assessment', [
+            fieldSeg, field(FIELD_WIDTH_FIELD),
             h('label', { class: 'check', for: 'in-tied' }, [tied, ' Floors tied / grade beam (f_L = 0)']),
             h('label', { class: 'check', for: 'in-all-fields' }, [allFields, ' Show all fields']),
             field(FL_FIELD), field(DX_FIELD),
@@ -166,6 +175,11 @@ export function renderInputs(container, on) {
                 f.range.value = String(Math.min(f.spec.max, Math.max(f.spec.min, v)));
             }
             const msg = active.has(path) ? errors[path] : undefined;
+            // a new error must be seen: open the group it is in
+            if (msg && !f.row.classList.contains('invalid')) {
+                const box = /** @type {HTMLDetailsElement | null} */ (f.row.closest('details.group'));
+                if (box) box.open = true;
+            }
             f.row.classList.toggle('invalid', Boolean(msg));
             f.num.setAttribute('aria-invalid', msg ? 'true' : 'false');
             f.err.textContent = msg ?? '';
