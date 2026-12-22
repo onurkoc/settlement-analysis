@@ -8,12 +8,13 @@ Repo liegt. Es gibt keinen Build-Schritt und keinen Server.
 | Hosting | Cloudflare Pages, eigenes Projekt nur für diese App |
 | Projektname | `settlement-analysis` |
 | Repo | `github.com/onurkoc/settlement-analysis` |
-| Produktions-Branch | vorerst `dev`, nach dem ersten Merge `main` |
-| Vorschau-Branch | nach dem ersten Merge `dev` |
+| Produktions-Branch | `main` |
+| Vorschau-Branch | `dev` |
 | Build-Befehl | keiner |
 | Ausgabeordner | `app` |
-| Adresse (Ziel) | `https://settlement.onurkoc.net/` |
-| pages.dev-Adresse | `https://settlement-analysis-6w8.pages.dev/` |
+| Adresse | `https://settlement.onurkoc.net/` |
+| pages.dev-Adresse | `https://settlement-analysis-6w8.pages.dev/` (Stand von `main`) |
+| Vorschau-Adresse | `https://dev.settlement-analysis-6w8.pages.dev/` (Stand von `dev`) |
 
 Cloudflare hat dem Projektnamen `-6w8` angehängt; `<projekt>` steht
 unten für `settlement-analysis-6w8`.
@@ -25,31 +26,35 @@ Vorschau-Adresse.
 `apps.onurkoc.net` ist eine separate Startseite in einem eigenen Repo
 (`onurkoc/apps-landing`) und gehört nicht zu diesem Projekt.
 
-## Stand
+## Stand (22.12.2026)
 
-- Repo `onurkoc/settlement-analysis` angelegt, Branch `dev` gepusht.
-  `main` gibt es noch nicht.
-- Pages-Projekt `settlement-analysis` angelegt, Adresse
-  `https://settlement-analysis-6w8.pages.dev/`. Weil `main` noch nicht
-  existiert, ist vorerst **`dev` als Production branch** eingestellt,
-  Build-Ausgabeordner `app`, kein Build-Befehl.
-- Eigene Domain: noch keine (erst nach dem Merge).
+- Die App ist unter `https://settlement.onurkoc.net/` veröffentlicht,
+  verlinkt von `apps.onurkoc.net`.
+- `main` ist Produktion und Standard-Branch auf GitHub, gearbeitet wird
+  auf `dev`.
+- Die einmaligen Schritte (Abschnitte 1 bis 4) sind erledigt. Sie bleiben
+  als Nachschlagewerk stehen, falls das Projekt neu angelegt werden muss.
 
-## Reihenfolge
+## Neue Version veröffentlichen
 
-1. Vorschau auf `settlement-analysis-6w8.pages.dev` prüfen (Prüfliste
-   unten).
-2. Pull Request `dev` nach `main`, Merge durch Onur.
-3. Nach dem Merge im Pages-Projekt: **Settings → Builds → Branch
-   control**: Production branch = `main`, Preview branch = «Custom»,
-   Include `dev` (Abschnitt 2).
-4. Auf GitHub den Standard-Branch auf `main` umstellen (Settings →
-   General → Default branch).
-5. Eigene Domain `settlement.onurkoc.net` eintragen (Abschnitt 3).
-6. Cache-Regel der Zone ergänzen (Abschnitt 4).
+1. Auf `dev` ändern, lokal ansehen (`python serve.py`).
+2. `npm test` und `node tests/browser/check.mjs` müssen grün sein.
+3. Committen und `dev` pushen. Cloudflare aktualisiert die
+   Vorschau-Adresse.
+4. Nach Freigabe durch Onur `dev` nach `main` zusammenführen (Merge
+   Commit) und `main` pushen. Cloudflare veröffentlicht selbst, meist in
+   weniger als einer Minute.
+5. Auf `https://settlement.onurkoc.net/` die Prüfliste unten durchgehen,
+   mindestens die Punkte 1, 4 und 11. Direkt nach dem Deployment kann eine
+   einzelne Datei noch einige Sekunden die alte sein; dann nochmals neu
+   laden.
 
-Die eigene Domain zeigt immer auf den Produktions-Branch. Sie wird
-deshalb erst eingetragen, wenn `main` die App enthält.
+Zurück auf einen alten Stand: im Dashboard beim gewünschten Deployment
+«Rollback».
+
+**Fehlende Dateien:** Die App hat keine eigene `404.html`. Cloudflare
+antwortet auf eine unbekannte Adresse deshalb mit der Startseite und
+Status 200, nicht mit 404.
 
 ## 1 Projekt anlegen (Cloudflare-Dashboard, erledigt)
 
@@ -62,7 +67,7 @@ deshalb erst eingetragen, wenn `main` die App enthält.
    | Feld | Wert |
    | --- | --- |
    | Projektname | `settlement-analysis` |
-   | Produktions-Branch | vorerst `dev` (nach dem Merge `main`) |
+   | Produktions-Branch | `main` |
    | Framework-Vorgabe | keine (None) |
    | Build-Befehl | leer lassen |
    | Build-Ausgabeordner | `app` |
@@ -71,17 +76,13 @@ deshalb erst eingetragen, wenn `main` die App enthält.
 
 4. Speichern und deployen.
 
-Solange es `main` noch nicht gibt, baut Cloudflare `dev` als
-Produktion; die Adresse `settlement-analysis-6w8.pages.dev` zeigt dann
-den Stand von `dev`.
-
-## 2 Produktions- und Vorschau-Branch (nach dem Merge dev → main)
+## 2 Produktions- und Vorschau-Branch (erledigt)
 
 1. Im Projekt: **Settings**, Abschnitt **Builds**, **Branch control**.
 2. Production branch: `main`, automatische Deployments ein.
 3. Preview branch: «Custom», Include `dev`.
 
-Danach entsteht bei jedem Push auf `dev` ein Vorschau-Deployment, bei
+So entsteht bei jedem Push auf `dev` ein Vorschau-Deployment, bei
 jedem Push oder Merge auf `main` ein Produktions-Deployment.
 
 Adressen eines Vorschau-Deployments:
@@ -92,7 +93,7 @@ Adressen eines Vorschau-Deployments:
 Vorschau-Adressen sendet Cloudflare mit `X-Robots-Tag: noindex`; sie
 erscheinen nicht in Suchmaschinen.
 
-## 3 Eigene Domain (erst nach geprüfter Vorschau und Merge)
+## 3 Eigene Domain (erledigt)
 
 Voraussetzung: `onurkoc.net` liegt als Zone im selben Cloudflare-Konto.
 
@@ -107,11 +108,11 @@ Voraussetzung: `onurkoc.net` liegt als Zone im selben Cloudflare-Konto.
 Den CNAME nicht von Hand im DNS anlegen, ohne die Domain im
 Pages-Projekt einzutragen: Die Adresse antwortet dann mit einem Fehler.
 
-## 4 Cache-Regel der Zone
+## 4 Cache-Regel der Zone (erledigt)
 
-Der Hostname `settlement.onurkoc.net` wird in die bestehende
-Cache-Regel «Pages-Apps: Header der Quelle» der Zone `onurkoc.net`
-aufgenommen. Danach Punkt 2 der Prüfliste auf der eigenen Domain
+Der Hostname `settlement.onurkoc.net` gehört in die
+Cache-Regel «Pages-Apps: Header der Quelle» der Zone `onurkoc.net`.
+Nach einer Änderung daran Punkt 2 der Prüfliste auf der eigenen Domain
 wiederholen.
 
 ## Cache-Regeln der App (`app/_headers`)
@@ -141,7 +142,7 @@ alle Dateien `Cache-Control: no-store`.
 
 ## Prüfliste nach dem Deployment
 
-Zuerst auf der Vorschau, später noch einmal auf der eigenen Domain.
+Zuerst auf der Vorschau, dann auf der eigenen Domain.
 Vorher lokal: `npm test` und `node tests/browser/check.mjs` grün.
 
 1. **Seite lädt.** Startseite mit den drei Diagrammen und dem
@@ -162,16 +163,19 @@ Vorher lokal: `npm test` und `node tests/browser/check.mjs` grün.
    committen, pushen, das neue Deployment abwarten. Die Seite **normal**
    neu laden (F5, nicht Ctrl+F5): Die neue Version erscheint. Danach die
    Änderung zurücknehmen.
-4. **Desktop.** Eingaben links, Diagramme rechts. Default 1 Röhre:
-   S_max 29.84 mm, Kategorie «2 – Slight», Screening «Second stage
-   required». Umschalten auf 2 Röhren: Röhren bei ±6.75 m, Kategorie
-   «2 – Slight», ε_p = 1.051·10⁻³. Die Gebäudekanten liegen im oberen
-   und im mittleren Diagramm genau übereinander. Die Nullpunkte beider y-Achsen im Muldendiagramm liegen
-   auf gleicher Höhe. Achsenbereiche: x −50…50 m, Setzung −149…30 mm,
-   Tiefe −40…8 m; Setzungs- und Tiefenachse wachsen nur, wenn Tunnel oder
-   Kurven sonst aus dem Bild laufen (H = 50 m: Tunnel sichtbar). Die Diagramme
-   lassen sich nicht verschieben oder zoomen (Ziehen, Mausrad, Klick auf
-   die Legende ohne Wirkung), nur Ablesen per Hover. Diagramme höchstens 950 px breit.
+4. **Desktop.** Eingaben links in den Gruppen Building, Tunnels,
+   Assessment (auf- und zuklappbar, beim Laden offen), Diagramme rechts,
+   höchstens 950 px breit. Default 1 Röhre: S_max 29.84 mm, Kategorie
+   «2 – Slight», Screening «Second stage required». Umschalten auf 2
+   Röhren: Röhren bei ±6.75 m, Kategorie «2 – Slight», ε_p = 1.051·10⁻³.
+   - Das Gebäude steht als Fassade mit Beschriftung auf der x-Achse; seine
+     Kanten liegen im oberen und im mittleren Diagramm genau übereinander.
+   - Die Nullpunkte beider y-Achsen im Muldendiagramm liegen auf gleicher
+     Höhe. Achsenbereiche: x −50…50 m, Setzung −149…30 mm, Tiefe −40…8 m;
+     Setzungs- und Tiefenachse wachsen nur, wenn Tunnel oder Kurven sonst
+     aus dem Bild laufen (H = 50 m: Tunnel sichtbar).
+   - Die Diagramme lassen sich nicht verschieben oder zoomen (Ziehen,
+     Mausrad, Klick auf die Legende ohne Wirkung), nur Ablesen per Hover.
 5. **Phone.** Auf einem echten Handy öffnen: Eingaben eingeklappt über
    den Diagrammen, aufklappbar, kein seitliches Scrollen, Zahlentastatur
    in den Eingabefeldern, Legenden unter den Diagrammen.
@@ -191,11 +195,3 @@ Vorher lokal: `npm test` und `node tests/browser/check.mjs` grün.
     der K-Werte und der Schadenskategorien, Quellen.
 11. **Konsole** (F12): keine Fehler, keine Anfrage an fremde Adressen
     (alles kommt von der eigenen Adresse, kein CDN).
-
-## Später
-
-- Neue Version veröffentlichen: Merge oder Push auf `main`, Cloudflare
-  deployt selbst. Zurück auf einen alten Stand: im Dashboard beim
-  gewünschten Deployment «Rollback».
-- Die Startseite `apps.onurkoc.net` bekommt eine Karte für diese App
-  (eigenes Repo, eigener Schritt).
