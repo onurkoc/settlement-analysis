@@ -124,8 +124,10 @@ Röhren liegen symmetrisch bei ±Distance/2.
   Mittelpunkt bei −H auf der Tiefenachse. Scheitel und Sohle liegen auf
   der Tiefenachse deshalb nur ungefähr bei −(H ∓ D/2).
 - Neue App: dieselben festen Bereiche (Setzung in mm: −149…30 mm) und
-  derselbe Kreis. Pan und Zoom verschieben nur die Ansicht, Reset führt
-  auf die festen Bereiche zurück. Höhe der Diagramme wie in der
+  derselbe Kreis. Anders als in der Legacy-App kein Pan, Zoom oder
+  Reset: Die Diagramme sind gesperrt, nur Hover zum Ablesen. Darum
+  wachsen Setzungs- und Tiefenachse, wenn Tunnel oder Kurven sonst aus dem
+  Bild laufen; sonst gelten die Bereiche der Legacy-App. Höhe der Diagramme wie in der
   Legacy-App (100 px bzw. 600 px), Breite höchstens 950 px.
 
 ## 2 Fehler (werden nicht übernommen)

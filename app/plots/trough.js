@@ -2,11 +2,12 @@
 /*
 Plot "Settlement trough": settlement and horizontal displacement [mm]
 on the left axis (settlement drawn downwards), tunnels on the right
-axis (depth [m]). Both y ranges are fixed as in the earlier app (see
-app/plots/ranges.js), so y = 0 lies at the same height on both axes.
+axis (depth [m]). Both y ranges are as in the earlier app and grow only
+if a tunnel or a curve would leave the frame (see app/plots/ranges.js);
+y = 0 lies at the same height on both axes.
 */
 import { applyFrame, setGlyph, TOOLS } from './theme.js';
-import { TROUGH_Y_RANGE, DEPTH_RANGE } from './ranges.js';
+import { TROUGH_Y_RANGE, DEPTH_RANGE, troughRanges } from './ranges.js';
 import { formatSlopeN, slopeToN } from '../core/units.js';
 import { tunnelAt } from '../core/trough.js';
 
@@ -17,11 +18,11 @@ import { tunnelAt } from '../core/trough.js';
 const HEIGHT = 600;
 
 /**
- * Fixed range with the same values for Reset.
+ * Range with the given ends.
  * @param {any} B
  * @param {readonly [number, number]} r
  */
-const fixedRange = (B, r) => new B.Range1d({ start: r[0], end: r[1], reset_start: r[0], reset_end: r[1] });
+const newRange = (B, r) => new B.Range1d({ start: r[0], end: r[1] });
 
 /**
  * @param {any} B  window.Bokeh
@@ -29,8 +30,8 @@ const fixedRange = (B, r) => new B.Range1d({ start: r[0], end: r[1], reset_start
  * @param {Theme} th
  */
 export function createTroughPlot(B, xRange, th) {
-    const yRange = fixedRange(B, TROUGH_Y_RANGE);
-    const depthRange = fixedRange(B, DEPTH_RANGE);
+    const yRange = newRange(B, TROUGH_Y_RANGE);
+    const depthRange = newRange(B, DEPTH_RANGE);
     const p = B.Plotting.figure({
         title: 'Settlement trough',
         height: HEIGHT,
@@ -82,13 +83,14 @@ export function createTroughPlot(B, xRange, th) {
         i: new B.LegendItem({ label: 'Inflection points x ± i', renderers: [rI] }),
     };
     // below the plot: inside it would cover the tunnels on a narrow screen
-    const legend = new B.Legend({ items: Object.values(items), orientation: 'horizontal', click_policy: 'hide',
+    const legend = new B.Legend({ items: Object.values(items), orientation: 'horizontal', click_policy: 'none',
                                   location: 'center', ncols: 5 });
     p.add_layout(legend, 'below');
 
     p.add_tools(new B.HoverTool({
         renderers: [rS],
         mode: 'vline',
+        toggleable: false,
         tooltips: [
             ['x', '@x{0.00} m'],
             ['S', '@Sabs{0.00} mm'],
@@ -98,13 +100,13 @@ export function createTroughPlot(B, xRange, th) {
         ],
     }));
     // two tunnels: settlement and slope of each tunnel, as in the earlier app.
-    // Not switched off for one tunnel (Bokeh groups the hover tools of a
-    // toolbar, switching one off would switch off all): the curves of the
+    // Not switched off for one tunnel: the curves of the
     // single tunnels are then hidden and have no data, so nothing is shown.
     const hoverT = [[rT1, 'S1abs', 'n1', 'Tunnel 1'], [rT2, 'S2abs', 'n2', 'Tunnel 2']].map(([r, s, n, name]) =>
         new B.HoverTool({
             renderers: [r],
             mode: 'vline',
+            toggleable: false,
             tooltips: [[`${name}: S`, `@${s}{0.00} mm`], ['Slope', `@${n}`]],
         }));
     p.add_tools(...hoverT);
@@ -158,6 +160,10 @@ export function createTroughPlot(B, xRange, th) {
             n: t.dS.map((d) => formatSlopeN(slopeToN(d))),
             S1abs: one1.s, n1: one1.n, S2abs: one2.s, n2: one2.n,
         };
+        const peak = (/** @type {number[]} */ v) => v.reduce((m, q) => Math.max(m, Math.abs(q)), 0) * 1000;
+        const rg = troughRanges(r.tunnels, peak(t.S), peak(t.Sh));
+        yRange.setv({ start: rg.y[0], end: rg.y[1] });
+        depthRange.setv({ start: rg.depth[0], end: rg.depth[1] });
         tunnels.data = {
             x: r.tunnels.map((u) => u.x),
             y: r.tunnels.map((u) => -u.H),

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { defaultState, switchTunnels, cloneState } from '../app/state.js';
 import { compute, summaryRows, coreTunnels, modeText } from '../app/model.js';
 import { buildCsv, cell, SEP, EOL } from '../app/csv.js';
-import { zeroFraction, damageRanges, X_RANGE, BUILDING_Y_RANGE, TROUGH_Y_RANGE, DEPTH_RANGE } from '../app/plots/ranges.js';
+import { zeroFraction, damageRanges, troughRanges, X_RANGE, BUILDING_Y_RANGE, TROUGH_Y_RANGE, DEPTH_RANGE } from '../app/plots/ranges.js';
 import { troughProfile } from '../app/core/trough.js';
 import { categoryAreas, areaLabelPosition } from '../app/plots/damage.js';
 import { limitCurves, principalStrain, DAMAGE_LIMITS } from '../app/core/damage.js';
@@ -117,6 +117,29 @@ test('ranges of the building and trough plots fixed as in the earlier app', () =
     // zero of both axes: 0.8324 and 0.8333 of the height below zero
     // (values of the earlier app), less than 1 px apart on a 600 px plot
     assert.ok(Math.abs(zeroFraction(...TROUGH_Y_RANGE) - zeroFraction(...DEPTH_RANGE)) * 600 < 1);
+});
+
+test('trough plot: ranges of the earlier app while everything fits, extended otherwise', () => {
+    const base = { y: [...TROUGH_Y_RANGE], depth: [...DEPTH_RANGE] };
+    assert.deepEqual(troughRanges([{ H: 30, D: 10 }], 29.84, 6.3), base);
+    assert.deepEqual(troughRanges([{ H: 26, D: 11.2 }], 43, 9.2), base);
+    assert.deepEqual(troughRanges([{ H: 10, D: 10 }], 149, 30), base);
+    // only the axis concerned grows
+    const deep = troughRanges([{ H: 20, D: 10 }, { H: 50, D: 10 }], 20, 5);
+    assert.deepEqual(deep.y, base.y);
+    assert.deepEqual(deep.depth, [-60, 12]);
+    const large = troughRanges([{ H: 20, D: 10 }], 239, 20);
+    assert.equal(large.y[0], -250);
+    assert.deepEqual(large.depth, base.depth);
+    assert.ok(troughRanges([{ H: 20, D: 10 }], 100, 55).y[1] >= 55);
+    // all inputs of the sliders: tunnel and curves inside, zeros aligned
+    for (let H = 7.5; H <= 50; H += 0.5) for (const D of [5, 10, 15, 20]) for (const s of [10, 149, 150, 300, 2000]) {
+        const r = troughRanges([{ H, D }], s, 0.55 * s);
+        const below = D / 2 * (828 / 461) * (r.depth[1] - r.depth[0]) / 100;
+        assert.ok(H + below <= -r.depth[0], `H ${H} D ${D}`);
+        assert.ok(s <= -r.y[0] && 0.55 * s <= r.y[1], `S ${s}`);
+        assert.ok(Math.abs(zeroFraction(...r.y) - zeroFraction(...r.depth)) * 600 < 1);
+    }
 });
 
 test('damage plot range: 0…7 × 0…4 (from a little below 0), extended for large values', () => {
