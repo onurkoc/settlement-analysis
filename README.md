@@ -32,11 +32,11 @@ no data is uploaded.
 
 ## How to use it
 
-1. Choose one or two tunnels. For two tunnels enter the spacing c.
-2. Enter for each tunnel the axis depth H, the equivalent diameter D,
+1. Enter the building: width and position, by its centre or its edges.
+2. Choose one or two tunnels. For two tunnels enter the spacing c.
+3. Enter for each tunnel the axis depth H, the equivalent diameter D,
    the volume loss VL and the trough width factor K. The tab
    «Information» lists typical values of K.
-3. Enter the building: width and position, by its centre or its edges.
 4. Choose how the building is divided: pointwise, or in fields
    (structural bays) of width b. If the floors are tied to the walls or
    there is a grade beam, tick the option; the lateral strain is then
