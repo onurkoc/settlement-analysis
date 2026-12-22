@@ -4,8 +4,8 @@
 //     node tests/browser/check.mjs [--edge <path to msedge.exe>] [--python <path>]
 //
 // It starts serve.py on a free port, opens the app and checks: no console
-// errors, no requests to other hosts, fixed axis ranges as in the earlier
-// app after input changes, zoom and Reset, zero of both y axes aligned,
+// errors, no requests to other hosts, axis ranges as in the earlier app
+// (y axes extended only if a tunnel or a curve would leave the frame), plots locked against pan and zoom, zero of both y axes aligned,
 // tunnel circles, result panel equal to assessBuilding() for the default
 // with one and two tunnels, invalid input, URL hash. Screenshots go to
 // docs/screenshots/web/.
@@ -200,20 +200,6 @@ try {
         const box = (p) => { const v = d.views.get_one(p); return [Math.round(v.bbox.width), Math.round(v.bbox.height)]; };
         return { building: box(d.building.plot), trough: box(d.trough.plot) };
     })()`;
-    // centre of the Reset button in the toolbar of the trough plot
-    const RESET_BUTTON = `(() => {
-        let found = null;
-        const walk = (n) => {
-            if (found) return;
-            if (n.shadowRoot) walk(n.shadowRoot);
-            if (n.getAttribute && n.getAttribute('title') === 'Reset' && n.getBoundingClientRect().width > 0) { found = n; return; }
-            for (const c of n.children ?? []) walk(c);
-        };
-        walk(document.getElementById('plot-trough'));
-        if (!found) return null;
-        const r = found.getBoundingClientRect();
-        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-    })()`;
     // screen position of x = xL and x = xR in the building and trough plots
     const ALIGN = `(() => {
         const d = window.app.plots.debug;
@@ -256,8 +242,7 @@ try {
     }`;
     // tunnel circles as in the earlier app: radius D/2 in x units, centre
     // at (x_j, −H) (1 px); H = 7.5/30/50, D = 2/10/20 (valid combinations)
-    // and the limit case cover = 1.0 m. With the fixed depth range a deep
-    // tunnel may leave the frame, as in the earlier app.
+    // and the limit case cover = 1.0 m. Every tunnel lies inside the frame.
     const CIRCLES = `(async () => {
         const st = await import('./state.js');
         const setState = ${SET_STATE};
@@ -281,8 +266,10 @@ try {
                     const r = g.sradius[j];
                     const rx = Math.abs(xs.compute(t.x + t.D / 2) - xs.compute(t.x));
                     const centre = Math.abs(g.sx[j] - xs.compute(t.x)) <= 1 && Math.abs(g.sy[j] - ys.compute(-t.H)) <= 1;
+                    const f = v.frame.bbox;
+                    const inside = g.sy[j] + r <= f.bottom + 1;
                     checked++;
-                    if (!(Math.abs(r - rx) <= 1 && centre)) out.push({ H, D, n, j, r, rx, centre });
+                    if (!(Math.abs(r - rx) <= 1 && centre && inside)) out.push({ H, D, n, j, r, rx, centre, inside });
                 }
             }
         }
@@ -420,51 +407,51 @@ try {
     panel = await evaluate(PANEL_CHECK);
     check('panel = assessBuilding() after input change', panel.diffs.length === 0 && panel.same, panel.diffs);
 
-    // ---- zoom: wheel and box zoom on the trough plot --------------------
-    await evaluate(`(() => { const p = window.app.plots.debug.trough.plot; p.toolbar.active_scroll = p.toolbar.tools.find((t) => t.type === 'WheelZoomTool'); })()`);
-    for (let k = 0; k < 3; k++) {
-        await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: rect.x + rect.w * 0.7, y: rect.y + rect.h * 0.35, deltaX: 0, deltaY: -240 });
-        await sleep(200);
+    // ---- plots locked: only the inputs change them, hover for reading ----
+    const VIEW = `(() => { const d = window.app.plots.debug; const r = (q) => [q.start, q.end];
+        return JSON.stringify([d.sharedX, d.building.plot.y_range, d.trough.yRange, d.trough.depthRange,
+            d.damage.plot.x_range, d.damage.plot.y_range].map(r).concat([d.trough.curves.map((c) => c.visible)])); })()`;
+    const tools = await evaluate(`(() => { const d = window.app.plots.debug; return ['building', 'trough', 'damage'].map((n) =>
+        d[n].plot.toolbar.tools.filter((t) => !(t.type === 'HoverTool' && !t.toggleable)).map((t) => t.type).join(',')); })()`);
+    check('toolbars: only saving, hover always on', tools.every((t) => t === 'CustomAction'), tools);
+    const viewBefore = await evaluate(VIEW);
+    for (const id of ['plot-building', 'plot-trough', 'plot-damage']) {
+        await evaluate(`document.getElementById('${id}').scrollIntoView({ block: 'center' })`);
+        await sleep(150);
+        const q = await evaluate(`(() => { const r = document.getElementById('${id}').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()`);
+        // drag inside the frame and along the left axis
+        for (const fx of [0.5, 0.03]) {
+            const x = q.x + q.w * fx, y = q.y + q.h * 0.5;
+            await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+            await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+            for (let k = 1; k <= 10; k++) {
+                await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + 8 * k, y: y + 3 * k, button: 'left', buttons: 1 });
+                await sleep(20);
+            }
+            await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x + 80, y: y + 30, button: 'left', clickCount: 1 });
+        }
+        check(`${id}: dragging changes nothing`, (await evaluate(VIEW)) === viewBefore, await evaluate(VIEW));
+        const scroll0 = await evaluate('scrollY');
+        const dir = scroll0 > 100 ? -1 : 1;
+        await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: q.x + q.w * 0.5, y: q.y + q.h * 0.5, deltaX: 0, deltaY: 100 * dir });
+        await sleep(400);
+        const scroll1 = await evaluate('scrollY');
+        check(`${id}: the wheel scrolls the page, not the plot`, (await evaluate(VIEW)) === viewBefore && scroll1 !== scroll0, [scroll0, scroll1]);
     }
-    const yAfterWheel = await evaluate('[window.app.plots.debug.trough.yRange.start, window.app.plots.debug.trough.yRange.end]');
-    check('wheel zoom changes the view', !(await evaluate(RANGES)).ok, (await evaluate(RANGES)).got);
-    await evaluate(`(() => { const p = window.app.plots.debug.trough.plot; p.toolbar.active_drag = p.toolbar.tools.find((t) => t.type === 'BoxZoomTool'); })()`);
-    const bx = rect.x + rect.w * 0.4, by = rect.y + rect.h * 0.4;
-    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: bx, y: by, button: 'left', clickCount: 1 });
-    for (let k = 1; k <= 10; k++) {
-        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: bx + 14 * k, y: by + 9 * k, button: 'left', buttons: 1 });
-        await sleep(20);
+    // click on every entry of the trough legend: no curve is hidden
+    await evaluate(`document.getElementById('plot-trough').scrollIntoView({ block: 'end' })`);
+    await sleep(150);
+    const lg = await evaluate(`(() => { const r = document.getElementById('plot-trough').getBoundingClientRect(); return { x: r.x, y: r.bottom, w: r.width }; })()`);
+    for (let fx = 0.2; fx < 0.8; fx += 0.03) {
+        const at = { x: lg.x + lg.w * fx, y: lg.y - 24, button: 'left', clickCount: 1 };
+        await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at });
+        await send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at });
     }
-    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: bx + 140, y: by + 90, button: 'left', clickCount: 1 });
-    await sleep(300);
-    const yAfterBox = await evaluate('[window.app.plots.debug.trough.yRange.start, window.app.plots.debug.trough.yRange.end]');
-    check('box zoom changes the view', yAfterBox[0] !== yAfterWheel[0], { y: yAfterBox });
-
-    // pan: the shared x range moves both plots
-    await evaluate(`(() => { const p = window.app.plots.debug.trough.plot; p.toolbar.active_drag = p.toolbar.tools.find((t) => t.type === 'PanTool'); })()`);
-    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: rect.x + rect.w * 0.5, y: rect.y + rect.h * 0.3, button: 'left', clickCount: 1 });
-    for (let k = 1; k <= 10; k++) {
-        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: rect.x + rect.w * 0.5 - 12 * k, y: rect.y + rect.h * 0.3 + 3 * k, button: 'left', buttons: 1 });
-        await sleep(20);
-    }
-    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: rect.x + rect.w * 0.5 - 120, y: rect.y + rect.h * 0.3 + 30, button: 'left', clickCount: 1 });
-    await checkAlign('after wheel zoom, box zoom and pan');
-    // an input change keeps the view of the user
-    await evaluate(`(() => { const e = document.getElementById('in-tunnels-0-H'); e.focus(); e.value = '25'; e.dispatchEvent(new Event('input', { bubbles: true })); e.blur(); })()`);
-    await settle();
-    check('input change after a zoom: view kept', (await evaluate('window.app.plots.debug.trough.yRange.start')) !== -149);
-    // Reset (toolbar button): back to the fixed ranges
-    const resetAt = await evaluate(RESET_BUTTON);
-    check('Reset button found in the toolbar of the trough plot', resetAt !== null);
-    if (resetAt) {
-        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: resetAt.x, y: resetAt.y });
-        await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: resetAt.x, y: resetAt.y, button: 'left', clickCount: 1 });
-        await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: resetAt.x, y: resetAt.y, button: 'left', clickCount: 1 });
-        await settle();
-    }
-    await checkRanges('after zoom, pan and Reset');
-    check('zero aligned after Reset', (await evaluate(ZERO)).ok, await evaluate(ZERO));
-    await checkAlign('after Reset');
+    await sleep(200);
+    check('click on the legend hides nothing', (await evaluate(VIEW)) === viewBefore, await evaluate(VIEW));
+    await evaluate('scrollTo(0, 0)');
+    await checkRanges('after dragging and wheel');
+    await checkAlign('after dragging and wheel');
 
     // ---- two tunnels through the form ---------------------------------
     await setHash('#n=1&t1=30,10,1,0.35&bm=c&b=0,20&fw=p&fl=1&dx=0.1');
@@ -526,7 +513,6 @@ try {
     let circles = await evaluate(CIRCLES);
     check(`tunnel circles: radius D/2 in x units, centre at (x_j, −H) ±1 px (desktop, ${circles.checked} circles)`,
           circles.bad.length === 0 && circles.checked > 20, circles.bad);
-    await checkRanges('after the circle cases (H 6 … 50 m, D 2 … 20 m)');
     for (const h of ['#n=1&t1=30,10,1,0.35&bm=c&b=0,20&fw=p&fl=1&dx=0.1',
                      '#n=2&c=13.5&t1=30,10,1,0.35&t2=30,10,1,0.35&bm=c&b=0,20&fw=p&fl=1&dx=0.1',
                      '#n=1&t1=20,16,1,0.35&bm=c&b=0,20&fw=p&fl=1&dx=0.1']) {
@@ -539,11 +525,27 @@ try {
                              ['desktop_deep_H50_D10', '#n=1&t1=50,10,1,0.35&bm=c&b=0,20&fw=p&fl=1&dx=0.1']]) {
         await setHash(h);
         await sleep(200);
-        await checkRanges(name);
-        // no check of the overlap here: with the fixed ranges of the
+        if (name === 'desktop_H7.5_D10') await checkRanges(name);
+        else check(`${name}: depth axis extended to −60 m, settlement axis unchanged`,
+                   JSON.stringify((await evaluate(RANGES)).got) === '{"x":[-50,50],"building":[0,1],"y":[-149,30],"depth":[-60,12]}',
+                   (await evaluate(RANGES)).got);
+        check(`${name}: zero aligned`, (await evaluate(ZERO)).ok, await evaluate(ZERO));
+        await checkAlign(name);
+        // no check of the overlap here: with the ranges of the
         // earlier app a shallow tunnel can reach into the curves
         await shot(name, 1366, 900, false);
     }
+
+    // large settlement: left axis extended, curves inside; back to the base
+    // ranges with smaller values
+    await setHash('#n=1&t1=30,20,2,0.35&bm=c&b=0,20&fw=p&fl=1&dx=0.1');
+    const large = await evaluate(`(() => { const t = window.app.plots.debug.trough; return { y: [t.yRange.start, t.yRange.end], S: window.app.result.trough.Smax * 1000, Sh: Math.max(...window.app.result.trough.Sh) * 1000 }; })()`);
+    check('large settlement: axis extended, curve inside, zero aligned', large.S > 149 && large.S < -large.y[0] && large.Sh < large.y[1] && large.y[0] === -300
+          && (await evaluate(ZERO)).ok, large);
+    await checkAlign('large settlement');
+    await shot('desktop_large_settlement', 1366, 900, false);
+    await setHash('#n=1&t1=30,10,1,0.35&bm=c&b=0,20&fw=p&fl=1&dx=0.1');
+    await checkRanges('back to the default');
 
     // ---- crown cover H − D/2 >= 1.0 m -------------------------------------
     await setHash('#n=1&t1=5.5,10,1,0.35&bm=c&b=0,20&fw=p&fl=1&dx=0.1');
@@ -633,6 +635,9 @@ try {
     await waitApp();
     await settle();
     await sleep(400);
+    // touch: a finger on a plot scrolls the page
+    const blocked = await evaluate(`(() => { const out = []; const walk = (n) => { if (n.nodeType === 1 && n.getBoundingClientRect().height > 50 && getComputedStyle(n).touchAction === 'none') out.push(n.className); if (n.shadowRoot) walk(n.shadowRoot); for (const c of n.children ?? []) walk(c); }; walk(document.querySelector('.plots')); return out; })()`);
+    check('phone: plots do not block scrolling with a finger', blocked.length === 0, blocked);
     check('phone: inputs folded', !(await evaluate(`document.getElementById('inputs').open`)));
     check('phone: no horizontal scrolling', await evaluate('document.documentElement.scrollWidth <= innerWidth'),
           await evaluate('[document.documentElement.scrollWidth, innerWidth]'));
@@ -645,7 +650,6 @@ try {
     await checkAlign('phone');
     circles = await evaluate(CIRCLES);
     check(`tunnel circles (phone, ${circles.checked} circles)`, circles.bad.length === 0 && circles.checked > 20, circles.bad);
-    await checkRanges('phone, after the circle cases');
     await setHash('#n=1&t1=30,10,1,0.35&bm=c&b=0,20&fw=p&fl=1&dx=0.1');
     await sleep(300);
     await shot('phone_1tunnel', 390, 844, true);

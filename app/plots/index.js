@@ -26,9 +26,9 @@ import { readTheme } from './theme.js';
  */
 export async function createPlots(B, el) {
     const th = readTheme();
-    // fixed as in the earlier app; Reset goes back to it
+    // fixed as in the earlier app
     const [x0, x1] = X_RANGE;
-    const sharedX = new B.Range1d({ start: x0, end: x1, reset_start: x0, reset_end: x1 });
+    const sharedX = new B.Range1d({ start: x0, end: x1 });
     const building = createBuildingPlot(B, sharedX, th);
     const trough = createTroughPlot(B, sharedX, th);
     const damage = createDamagePlot(B, th);

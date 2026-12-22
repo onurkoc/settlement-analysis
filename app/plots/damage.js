@@ -142,6 +142,7 @@ export function createDamagePlot(B, th) {
 
     p.add_tools(new B.HoverTool({
         renderers: [rGov],
+        toggleable: false,
         tooltips: [
             ['Field', '@loc m'],
             ['β', '@beta{0.000} ×10⁻³'],
@@ -154,6 +155,7 @@ export function createDamagePlot(B, th) {
     // only drawn (and inspected) while the points are visible
     p.add_tools(new B.HoverTool({
         renderers: [rFields],
+        toggleable: false,
         tooltips: [
             ['Field', '@loc m'],
             ['β', '@x{0.000} ×10⁻³'],
@@ -197,8 +199,8 @@ export function createDamagePlot(B, th) {
             color: [theme.cats[c.level]],
         };
         const rg = damageRanges(f.beta, f.epsLEff);
-        xRange.setv({ start: rg.x[0], end: rg.x[1], reset_start: rg.x[0], reset_end: rg.x[1] });
-        yRange.setv({ start: rg.y[0], end: rg.y[1], reset_start: rg.y[0], reset_end: rg.y[1] });
+        xRange.setv({ start: rg.x[0], end: rg.x[1] });
+        yRange.setv({ start: rg.y[0], end: rg.y[1] });
     }
 
     /** @param {boolean} show */

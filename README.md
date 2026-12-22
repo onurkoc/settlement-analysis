@@ -61,9 +61,10 @@ no data is uploaded.
   Cording et al. report β between 2Δ/L (Fig. 5b) and 4Δ/L (Fig. 5a).
 - One field over the whole building (b = L) gives β = 0; a smaller field
   width is needed.
-- The axis ranges of the plots are fixed (x −50 … 50 m, settlement
-  −149 … 30 mm, depth −40 … 8 m). Large settlements or deep tunnels can
-  leave the frame; pan and zoom move the view.
+- The x range of the plots is fixed (−50 … 50 m). The y axes of the
+  settlement trough (settlement −149 … 30 mm, depth −40 … 8 m) grow only
+  if a deep tunnel or a large settlement would leave the frame. The plots cannot be moved or zoomed: only the inputs
+  change them, values are read by hovering.
 
 ## Method
 

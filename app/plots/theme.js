@@ -114,8 +114,9 @@ export function setGlyph(r, props) {
 }
 
 /**
- * Tools of all plots: pan, box zoom, wheel zoom, reset. Saving is added
- * by app/plots/index.js as a custom action, which exports in the light
- * theme.
+ * No pan, zoom or reset in any plot: the view is locked, only the inputs
+ * change a plot. Reading by hover is added by the plots themselves,
+ * saving by app/plots/index.js as a custom action, which exports in the
+ * light theme.
  */
-export const TOOLS = 'pan,box_zoom,wheel_zoom,reset';
+export const TOOLS = '';

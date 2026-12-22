@@ -21,8 +21,7 @@ export function createBuildingPlot(B, xRange, th) {
         height: 100,
         sizing_mode: 'stretch_width',
         x_range: xRange,
-        y_range: new B.Range1d({ start: BUILDING_Y_RANGE[0], end: BUILDING_Y_RANGE[1],
-                                 reset_start: BUILDING_Y_RANGE[0], reset_end: BUILDING_Y_RANGE[1] }),
+        y_range: new B.Range1d({ start: BUILDING_Y_RANGE[0], end: BUILDING_Y_RANGE[1] }),
         tools: TOOLS,
         toolbar_location: 'above',
     });

@@ -166,11 +166,12 @@ Vorher lokal: `npm test` und `node tests/browser/check.mjs` grün.
    S_max 29.84 mm, Kategorie «2 – Slight», Screening «Second stage
    required». Umschalten auf 2 Röhren: Röhren bei ±6.75 m, Kategorie
    «2 – Slight», ε_p = 1.051·10⁻³. Die Gebäudekanten liegen im oberen
-   und im mittleren Diagramm genau übereinander, auch nach Zoom und
-   Verschieben. Die Nullpunkte beider y-Achsen im Muldendiagramm liegen
-   auf gleicher Höhe. Die Achsenbereiche bleiben bei jeder Eingabe gleich
-   (x −50…50 m, Setzung −149…30 mm, Tiefe −40…8 m); nach Zoom führt
-   Reset auf diese Bereiche zurück. Diagramme höchstens 950 px breit.
+   und im mittleren Diagramm genau übereinander. Die Nullpunkte beider y-Achsen im Muldendiagramm liegen
+   auf gleicher Höhe. Achsenbereiche: x −50…50 m, Setzung −149…30 mm,
+   Tiefe −40…8 m; Setzungs- und Tiefenachse wachsen nur, wenn Tunnel oder
+   Kurven sonst aus dem Bild laufen (H = 50 m: Tunnel sichtbar). Die Diagramme
+   lassen sich nicht verschieben oder zoomen (Ziehen, Mausrad, Klick auf
+   die Legende ohne Wirkung), nur Ablesen per Hover. Diagramme höchstens 950 px breit.
 5. **Phone.** Auf einem echten Handy öffnen: Eingaben eingeklappt über
    den Diagrammen, aufklappbar, kein seitliches Scrollen, Zahlentastatur
    in den Eingabefeldern, Legenden unter den Diagrammen.
@@ -179,7 +180,7 @@ Vorher lokal: `npm test` und `node tests/browser/check.mjs` grün.
    die Systemeinstellung. Seite und Diagramme wechseln sofort, das
    Kategorie-Etikett bleibt gut lesbar. Nach dem Neuladen bleibt die
    Wahl erhalten (im Browser gespeichert, nicht im Link).
-7. **PNG.** In jedem Diagramm das Speichern-Symbol der Werkzeugleiste:
+7. **PNG.** In jedem Diagramm das Speichern-Symbol oben rechts:
    Es wird eine PNG-Datei geladen, im hellen Thema, auch im Dunkelmodus.
 8. **CSV.** «Export CSV»: Datei mit den Abschnitten Inputs, Results,
    Trough, Fields; Semikolon als Trennzeichen, Punkt als Dezimalzeichen;
