@@ -44,6 +44,7 @@ test('guide values after Fillibeck (2012): K ranges and volume loss formulas', (
 const LINKS = [
     'https://cv.onurkoc.net',
     'https://apps.onurkoc.net',
+    'https://apps.onurkoc.net/privacy',
     'https://www.linkedin.com/in/onur-koc-2ba17020/',
     'https://github.com/onurkoc/settlement-analysis/issues',
     'https://settlement.onurkoc.net/',
